@@ -1,0 +1,31 @@
+[package]
+edition = "2021"
+name = "jsrust"
+version = "0.1.0"
+authors = ["The Spidermonkey developers"]
+license = "MPL-2.0"
+
+[workspace]
+
+[profile.release]
+lto = true
+
+[features]
+icu4x = ["dep:icu_capi"]
+
+[lib]
+name = "jsrust"
+crate-type = ["staticlib"]
+path = "lib.rs"
+
+[dependencies]
+encoding_c = "0.9.8"
+encoding_c_mem = "0.2.6"
+icu_capi = { version = "=1.5.0", default-features = false, features = [
+  "compiled_data",
+  "icu_calendar",
+  "icu_properties",
+  "icu_segmenter",
+], optional = true }
+mozilla-central-workspace-hack = { version = "0.1", features = ["jsrust"], optional = true }
+wast = "=219.0.1"

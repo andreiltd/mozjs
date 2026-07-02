@@ -5,11 +5,23 @@ SHELL := bash
 # Default flags
 CONFIGURE_FLAGS := \
 	--disable-jemalloc \
-	--disable-js-shell \
 	--disable-tests \
 	--disable-export-js \
 	--disable-shared-js \
 	--build-backends=RecursiveMake
+
+ifeq (,$(CARGO_FEATURE_JS_SHELL))
+	CONFIGURE_FLAGS += --disable-js-shell
+else
+	RUST_TARGET := $(TARGET)
+	RUST_HOST_TARGET := $(HOST)
+	ifeq (,$(CARGO_PROFILE_RELEASE_OPT_LEVEL))
+		export CARGO_PROFILE_RELEASE_OPT_LEVEL := 2
+	endif
+	ifeq (,$(CARGO_PROFILE_DEV_OPT_LEVEL))
+		export CARGO_PROFILE_DEV_OPT_LEVEL := 0
+	endif
+endif
 
 ifeq (,$(CARGO_FEATURE_JIT))
     CONFIGURE_FLAGS += --disable-jit
@@ -208,7 +220,7 @@ all: maybe-configure
 JSSRC := '$(SRC_DIR)'/js/src
 # Keep track of all input variables to configure, so we don't skip reconfigure
 # when we do need to reconfigure
-CONFIGURE_INPUTS := "$(CC)$(CFLAGS)$(CPP)$(CPPFLAGS)$(CXX)$(CXXFLAGS)$(AS)$(AR)$(HOST_CC)$(HOST_CXX)$(WASI_SYSROOT)$(CONFIGURE_FLAGS)"
+CONFIGURE_INPUTS := "$(CC)$(CFLAGS)$(CPP)$(CPPFLAGS)$(CXX)$(CXXFLAGS)$(RUST_TARGET)$(RUST_HOST_TARGET)$(AS)$(AR)$(HOST_CC)$(HOST_CXX)$(WASI_SYSROOT)$(CONFIGURE_FLAGS)"
 LAST_CONFIGURE_INPUTS := "$(shell cat reconfigure.inputs)"
 maybe-configure:
 	[[ $(JSSRC)/configure -ot $(JSSRC)/configure.in ]] && touch $(JSSRC)/configure || true
@@ -219,6 +231,8 @@ maybe-configure:
 	  CC="$(CC)" CFLAGS="$(CFLAGS)" \
 	  CPP="$(CPP)" CPPFLAGS="$(CPPFLAGS)" \
 	  CXX="$(CXX)" CXXFLAGS="$(CXXFLAGS)" \
+	  RUST_TARGET="$(RUST_TARGET)" \
+	  RUST_HOST_TARGET="$(RUST_HOST_TARGET)" \
 	  HOST_CC="$(HOST_CC)" \
 	  HOST_CXX="$(HOST_CXX)" \
 	  WASI_SYSROOT="$(WASI_SYSROOT)" \

@@ -439,6 +439,8 @@ real_branding_directory = dependable(None)
 
 include(include_project_configure)
 
+include("build/moz.configure/mozjs-rust.configure", when="--enable-js-shell")
+
 
 @template
 def load_keyvalue_file(location, filename):
