@@ -38,6 +38,18 @@ ifneq (,$(CARGO_FEATURE_WEVAL))
 	CONFIGURE_FLAGS += --enable-portable-baseline-interp --enable-pbl-weval
 endif
 
+ifneq (,$(CARGO_FEATURE_AOT_ICS))
+	CONFIGURE_FLAGS += --enable-portable-baseline-interp --enable-aot-ics
+endif
+
+ifneq (,$(CARGO_FEATURE_AOT_ICS_FORCE))
+	CONFIGURE_FLAGS += --enable-portable-baseline-interp-force --enable-aot-ics-force
+endif
+
+ifneq (,$(CARGO_FEATURE_AOT_ICS_ENFORCE))
+	CONFIGURE_FLAGS += --enable-aot-ics-enforce
+endif
+
 ifeq (,$(CARGO_FEATURE_INTL))
     CONFIGURE_FLAGS += --without-intl-api
 endif
