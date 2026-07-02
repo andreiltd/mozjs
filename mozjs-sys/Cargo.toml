@@ -26,6 +26,7 @@ libz-rs = ["dep:libz-rs-sys"]
 intl = ["dep:icu_capi"]
 crown = []
 oom_with_hook = []
+weval = []
 
 [dependencies]
 libc.workspace = true

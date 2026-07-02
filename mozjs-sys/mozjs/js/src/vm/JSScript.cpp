@@ -76,6 +76,7 @@
 #include "vm/StringType.h"    // JSString, JSAtom
 #include "vm/Time.h"          // AutoIncrementalTimer
 #include "vm/ToSource.h"      // JS::ValueToSource
+#include "vm/Weval.h"
 #ifdef MOZ_VTUNE
 #  include "vtune/VTuneWrapper.h"
 #endif
@@ -122,6 +123,11 @@ void js::BaseScript::setEnclosingScope(Scope* enclosingScope) {
 }
 
 void js::BaseScript::finalize(JS::GCContext* gcx) {
+#ifdef ENABLE_JS_PBL_WEVAL
+  js_delete(weval_);
+  weval_ = nullptr;
+#endif
+
   // Scripts with bytecode may have optional data stored in per-runtime or
   // per-zone maps. Note that a failed compilation must not have entries since
   // the script itself will not be marked as having bytecode.
@@ -2555,6 +2561,10 @@ bool JSScript::fullyInitFromStencil(
     }
   }
 
+#ifdef ENABLE_JS_PBL_WEVAL
+  pbl::EnqueueScriptSpecialization(script);
+#endif
+
   return true;
 }
 
@@ -3781,3 +3791,9 @@ JS::ubi::Base::Size JS::ubi::Concrete<BaseScript>::size(
 const char* JS::ubi::Concrete<BaseScript>::scriptFilename() const {
   return get().filename();
 }
+
+#ifdef ENABLE_JS_PBL_WEVAL
+void BaseScript::allocWeval() {
+  weval_ = js_new<Weval>();
+}
+#endif

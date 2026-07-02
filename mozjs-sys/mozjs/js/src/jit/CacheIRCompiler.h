@@ -28,6 +28,10 @@ namespace js {
 class TypedArrayObject;
 enum class UnaryMathFunction : uint8_t;
 
+#ifdef ENABLE_JS_PBL_WEVAL
+struct Weval;
+#endif
+
 namespace jit {
 
 class BaselineCacheIRCompiler;
@@ -1343,23 +1347,21 @@ class CacheIRStubInfo {
   uint8_t stubDataOffset_;
   bool makesGCCalls_;
 
+#ifdef ENABLE_JS_PBL_WEVAL
+  Weval* weval_ = {};
+#endif
+
   CacheIRStubInfo(CacheKind kind, ICStubEngine engine, bool makesGCCalls,
-                  uint32_t stubDataOffset, uint32_t codeLength)
-      : codeLength_(codeLength),
-        kind_(kind),
-        engine_(engine),
-        stubDataOffset_(stubDataOffset),
-        makesGCCalls_(makesGCCalls) {
-    MOZ_ASSERT(kind_ == kind, "Kind must fit in bitfield");
-    MOZ_ASSERT(engine_ == engine, "Engine must fit in bitfield");
-    MOZ_ASSERT(stubDataOffset_ == stubDataOffset,
-               "stubDataOffset must fit in uint8_t");
-  }
+                  uint32_t stubDataOffset, uint32_t codeLength);
 
   CacheIRStubInfo(const CacheIRStubInfo&) = delete;
   CacheIRStubInfo& operator=(const CacheIRStubInfo&) = delete;
 
  public:
+#ifdef ENABLE_JS_PBL_WEVAL
+  ~CacheIRStubInfo();
+#endif
+
   CacheKind kind() const { return kind_; }
   ICStubEngine engine() const { return engine_; }
   bool makesGCCalls() const { return makesGCCalls_; }
@@ -1430,6 +1432,11 @@ class CacheIRStubInfo {
 
   void replaceStubRawValueBits(uint8_t* stubData, uint32_t offset,
                                uint64_t oldBits, uint64_t newBits) const;
+
+#ifdef ENABLE_JS_PBL_WEVAL
+  bool hasWeval() const { return weval_ != nullptr; }
+  Weval& weval();
+#endif
 };
 
 template <typename T>

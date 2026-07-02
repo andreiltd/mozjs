@@ -43,6 +43,9 @@ namespace jit {
 
 enum class CacheKind : uint8_t;
 class CacheIRStubInfo;
+struct CacheIRStubInfoDeletePolicy {
+  void operator()(CacheIRStubInfo* ptr);
+};
 class JitCode;
 class JitScript;
 
@@ -69,7 +72,7 @@ struct CacheIRStubKey : public DefaultHasher<CacheIRStubKey> {
   static HashNumber hash(const Lookup& l);
   static bool match(const CacheIRStubKey& entry, const Lookup& l);
 
-  UniquePtr<CacheIRStubInfo, JS::FreePolicy> stubInfo;
+  UniquePtr<CacheIRStubInfo, CacheIRStubInfoDeletePolicy> stubInfo;
 
   explicit CacheIRStubKey(CacheIRStubInfo* info) : stubInfo(info) {}
   CacheIRStubKey(CacheIRStubKey&& other)

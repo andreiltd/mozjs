@@ -31,6 +31,13 @@ ifneq (,$(CARGO_FEATURE_JITSPEW))
     CONFIGURE_FLAGS += --enable-jitspew
 endif
 
+ifneq (,$(CARGO_FEATURE_WEVAL))
+	ifneq (,$(CARGO_FEATURE_DEBUGMOZJS))
+		$(error The weval feature requires an optimized non-debug SpiderMonkey build)
+	endif
+	CONFIGURE_FLAGS += --enable-portable-baseline-interp --enable-pbl-weval
+endif
+
 ifeq (,$(CARGO_FEATURE_INTL))
     CONFIGURE_FLAGS += --without-intl-api
 endif
